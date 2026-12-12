@@ -131,6 +131,12 @@ export class App implements OnInit {
     const video = movie.videos?.results?.find(item => item.site === 'YouTube' && item.type === 'Trailer');
     return video ? `https://www.youtube.com/watch?v=${video.key}` : null;
   }
+  videoMime(format?: string): string {
+    const value = (format || '').toLowerCase();
+    if (value.includes('webm')) return 'video/webm';
+    if (value.includes('ogg')) return 'video/ogg';
+    return 'video/mp4';
+  }
   windowOpen(url: string): void { window.open(url, '_blank', 'noopener,noreferrer'); }
   trackMovie(_index: number, movie: Movie): number { return movie.id; }
 }
