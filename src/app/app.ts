@@ -22,6 +22,8 @@ export class App implements OnInit {
   searchQuery = '';
   selectedMovie: Movie | null = null;
   selectedArchive: ArchiveMovie | null = null;
+  archiveLoading = false;
+  archiveError = '';
   activeTab = 'Home';
   loading = true;
   apiNotice = '';
@@ -87,13 +89,27 @@ export class App implements OnInit {
   }
 
   openArchive(item: ArchiveMovie): void {
-    this.selectedArchive = item;
+    this.selectedArchive = { ...item, videoFiles: [] };
     this.selectedMovie = null;
+    this.archiveLoading = true;
+    this.archiveError = '';
+    this.movieService.getArchiveDetails(item.identifier).subscribe({
+      next: details => {
+        this.selectedArchive = details;
+        this.archiveLoading = false;
+      },
+      error: () => {
+        this.archiveError = 'Could not load a playable file for this archive item. Open the original item to check availability.';
+        this.archiveLoading = false;
+      }
+    });
   }
 
   closeModal(): void {
     this.selectedMovie = null;
     this.selectedArchive = null;
+    this.archiveLoading = false;
+    this.archiveError = '';
   }
 
   toggleWatchlist(movie: Movie, event?: Event): void {
