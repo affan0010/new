@@ -24,6 +24,10 @@ export class App implements OnInit {
   selectedArchive: ArchiveMovie | null = null;
   archiveLoading = false;
   archiveError = '';
+  customVideoUrl = '';
+  customVideoTitle = '';
+  customPlayerOpen = false;
+  customVideoError = '';
   activeTab = 'Home';
   loading = true;
   apiNotice = '';
@@ -105,11 +109,39 @@ export class App implements OnInit {
     });
   }
 
+  playCustomVideo(): void {
+    const rawUrl = this.customVideoUrl.trim();
+    if (!rawUrl) {
+      this.customVideoError = 'Paste a direct video URL first.';
+      return;
+    }
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        this.customVideoError = 'Use a valid http or https video URL.';
+        return;
+      }
+      this.customVideoUrl = parsed.href;
+      this.customVideoError = '';
+      this.selectedMovie = null;
+      this.selectedArchive = null;
+      this.customPlayerOpen = true;
+    } catch {
+      this.customVideoError = 'That URL does not look valid. Paste the direct link to your video file.';
+    }
+  }
+
   closeModal(): void {
     this.selectedMovie = null;
     this.selectedArchive = null;
+    this.customPlayerOpen = false;
     this.archiveLoading = false;
     this.archiveError = '';
+    this.customVideoError = '';
+  }
+
+  customVideoFailed(): void {
+    this.customVideoError = 'This video could not be played. Check that the URL points directly to a supported video file and that its host allows playback from other websites.';
   }
 
   toggleWatchlist(movie: Movie, event?: Event): void {
