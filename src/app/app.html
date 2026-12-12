@@ -1,0 +1,106 @@
+<header class="topbar">
+  <a class="brand" href="/" (click)="clearSearch()"><span class="brand-mark">C</span><span>CINE<span class="brand-light">VERSE</span></span></a>
+  <nav class="nav-links">
+    <button [class.active]="activeTab === 'Home'" (click)="clearSearch()">Home</button>
+    <a href="#trending" (click)="activeTab = 'Movies'">Movies</a>
+    <a href="#classics" (click)="activeTab = 'Classics'">Classics</a>
+    <a href="#watchlist">My List <span class="list-count">{{ watchlist.size }}</span></a>
+  </nav>
+  <div class="top-actions">
+    <form class="search-box" (ngSubmit)="search()">
+      <span class="search-icon">⌕</span>
+      <input name="search" [(ngModel)]="searchQuery" placeholder="Search movies..." aria-label="Search movies">
+      <button type="submit" aria-label="Submit search">↵</button>
+    </form>
+    <div class="avatar">A</div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" [style.background-image]="hero.backdrop_path ? 'linear-gradient(90deg, #090a0f 0%, rgba(9,10,15,.88) 34%, rgba(9,10,15,.18) 100%), linear-gradient(0deg,#090a0f 0%,transparent 38%), url(' + backdrop(hero.backdrop_path) + ')' : ''">
+    <div class="hero-content">
+      <div class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT MOVIE NIGHT STARTS HERE</div>
+      <div class="hero-kicker"><span class="live-dot"></span> FEATURED FILM <span class="kicker-divider">/</span> {{ year(hero.release_date) }}</div>
+      <h1>{{ hero.title }}</h1>
+      <div class="hero-meta"><span class="rating">★ {{ hero.vote_average | number:'1.1-1' }}</span><span>{{ year(hero.release_date) }}</span><span class="meta-pill">MOVIE</span><span>HD</span></div>
+      <p>{{ hero.overview }}</p>
+      <div class="hero-buttons">
+        <button class="btn-primary" (click)="openMovie(hero)"><span>▶</span> Explore movie</button>
+        <button class="btn-secondary" (click)="toggleWatchlist(hero)">{{ isSaved(hero) ? '✓ In My List' : '+ Add to My List' }}</button>
+      </div>
+      <div class="hero-footnote"><span class="sound-wave">▮ ▮ ▮</span> DISCOVER SOMETHING GREAT TONIGHT</div>
+    </div>
+    <div class="hero-side-label">CINEMA, CURATED.</div>
+  </section>
+
+  <div class="notice" *ngIf="apiNotice"><span>✦</span> {{ apiNotice }}</div>
+
+  <section class="content-section" *ngIf="searchResults !== null">
+    <div class="section-heading"><div><span class="section-overline">CINEVERSE SEARCH</span><h2>Results for “{{ searchQuery }}”</h2></div><button class="text-button" (click)="clearSearch()">Clear search ✕</button></div>
+    <div class="movie-grid" *ngIf="searchResults.length; else noResults">
+      <article class="movie-card" *ngFor="let movie of searchResults; trackBy: trackMovie" (click)="openMovie(movie)">
+        <div class="poster-wrap"><img [src]="poster(movie.poster_path)" [alt]="movie.title" loading="lazy"><button class="save-btn" (click)="toggleWatchlist(movie, $event)">{{ isSaved(movie) ? '✓' : '+' }}</button><span class="poster-rating">★ {{ movie.vote_average | number:'1.1-1' }}</span></div><h3>{{ movie.title }}</h3><span class="card-year">{{ year(movie.release_date) }}</span>
+      </article>
+    </div>
+    <ng-template #noResults><p class="empty-state">No matches yet. Try another title.</p></ng-template>
+  </section>
+
+  <ng-container *ngIf="searchResults === null">
+    <section class="content-section" id="trending">
+      <div class="section-heading"><div><span class="section-overline">WHAT'S HOT RIGHT NOW</span><h2>Trending this week <span class="heading-spark">✦</span></h2></div><a class="text-button" href="#popular">Explore collection ↗</a></div>
+      <div class="movie-row">
+        <article class="movie-card" *ngFor="let movie of trending; trackBy: trackMovie" (click)="openMovie(movie)">
+          <div class="poster-wrap"><img [src]="poster(movie.poster_path)" [alt]="movie.title" loading="lazy"><button class="save-btn" (click)="toggleWatchlist(movie, $event)">{{ isSaved(movie) ? '✓' : '+' }}</button><span class="poster-rating">★ {{ movie.vote_average | number:'1.1-1' }}</span></div><h3>{{ movie.title }}</h3><span class="card-year">{{ year(movie.release_date) }}</span>
+        </article>
+        <div class="skeleton-card" *ngIf="loading"><div></div><span></span><span></span></div>
+      </div>
+    </section>
+
+    <section class="content-section" id="popular">
+      <div class="section-heading"><div><span class="section-overline">THE CROWD FAVOURITES</span><h2>Popular picks</h2></div><span class="section-note">Loved by movie fans</span></div>
+      <div class="movie-row">
+        <article class="movie-card" *ngFor="let movie of popular; trackBy: trackMovie" (click)="openMovie(movie)">
+          <div class="poster-wrap"><img [src]="poster(movie.poster_path)" [alt]="movie.title" loading="lazy"><button class="save-btn" (click)="toggleWatchlist(movie, $event)">{{ isSaved(movie) ? '✓' : '+' }}</button><span class="poster-rating">★ {{ movie.vote_average | number:'1.1-1' }}</span></div><h3>{{ movie.title }}</h3><span class="card-year">{{ year(movie.release_date) }}</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section" id="top-rated">
+      <div class="section-heading"><div><span class="section-overline">WORTH YOUR TIME</span><h2>Top rated</h2></div><span class="section-note">Critically acclaimed</span></div>
+      <div class="movie-row">
+        <article class="movie-card" *ngFor="let movie of topRated; trackBy: trackMovie" (click)="openMovie(movie)">
+          <div class="poster-wrap"><img [src]="poster(movie.poster_path)" [alt]="movie.title" loading="lazy"><button class="save-btn" (click)="toggleWatchlist(movie, $event)">{{ isSaved(movie) ? '✓' : '+' }}</button><span class="poster-rating">★ {{ movie.vote_average | number:'1.1-1' }}</span></div><h3>{{ movie.title }}</h3><span class="card-year">{{ year(movie.release_date) }}</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="archive-section" id="classics">
+      <div class="archive-copy"><span class="section-overline">THE ARCHIVE COLLECTION</span><h2>Timeless stories.<br><em>Free to discover.</em></h2><p>Explore films from the Internet Archive. Availability and reuse rights vary by title, so check each film's license before watching or sharing.</p><a href="https://archive.org/details/movies" target="_blank" rel="noopener">Explore the archive ↗</a></div>
+      <div class="archive-list">
+        <div class="archive-item" *ngFor="let item of archive.slice(0, 4); let i = index" (click)="openArchive(item)"><span class="archive-number">0{{ i + 1 }}</span><div><strong>{{ item.title }}</strong><small>{{ item.year || 'Archive film' }} · Internet Archive</small></div><span class="archive-arrow">↗</span></div>
+        <p class="archive-empty" *ngIf="!archive.length">Archive picks will appear here when the catalogue responds.</p>
+      </div>
+    </section>
+
+    <section class="content-section watchlist-section" id="watchlist">
+      <div class="section-heading"><div><span class="section-overline">SAVED FOR LATER</span><h2>My watchlist</h2></div><span class="section-note">{{ watchlist.size }} saved</span></div>
+      <div class="movie-row" *ngIf="watchlist.size; else watchlistEmpty">
+        <article class="movie-card" *ngFor="let movie of (trending.concat(popular, topRated) | uniqueMovies); trackBy: trackMovie" [hidden]="!isSaved(movie)" (click)="openMovie(movie)"><div class="poster-wrap"><img [src]="poster(movie.poster_path)" [alt]="movie.title" loading="lazy"><button class="save-btn" (click)="toggleWatchlist(movie, $event)">✓</button></div><h3>{{ movie.title }}</h3><span class="card-year">{{ year(movie.release_date) }}</span></article>
+      </div>
+      <ng-template #watchlistEmpty><p class="empty-state">Your list is waiting. Tap the + on any movie to save it here.</p></ng-template>
+    </section>
+  </ng-container>
+</main>
+
+<footer><a class="brand footer-brand" href="/"><span class="brand-mark">C</span><span>CINE<span class="brand-light">VERSE</span></span></a><span>Made for people who love a good story.</span><span>Movie data powered by TMDB · Archive content by Internet Archive</span></footer>
+
+<div class="modal-backdrop" *ngIf="selectedMovie || selectedArchive" (click)="closeModal()">
+  <section class="detail-modal" (click)="$event.stopPropagation()" *ngIf="selectedMovie as movie">
+    <button class="modal-close" (click)="closeModal()">×</button>
+    <div class="detail-backdrop" [style.background-image]="movie.backdrop_path ? 'linear-gradient(0deg,#11131b,transparent),url(' + backdrop(movie.backdrop_path) + ')' : ''"></div>
+    <div class="detail-body"><span class="section-overline">CINEVERSE MOVIE GUIDE</span><h2>{{ movie.title }}</h2><div class="hero-meta"><span class="rating">★ {{ movie.vote_average | number:'1.1-1' }}</span><span>{{ year(movie.release_date) }}</span><span *ngIf="movie.runtime">{{ movie.runtime }} min</span></div><p>{{ movie.overview }}</p><div class="detail-actions"><button class="btn-primary" *ngIf="trailer(movie) as url" (click)="windowOpen(url)">▶ Watch trailer</button><button class="btn-secondary" (click)="toggleWatchlist(movie)">{{ isSaved(movie) ? '✓ In My List' : '+ Add to My List' }}</button></div><h3 class="cast-title">Cast</h3><div class="cast-list"><span *ngFor="let actor of (movie.credits?.cast || []).slice(0, 6)">{{ actor.name }}</span></div></div>
+  </section>
+  <section class="detail-modal archive-modal" (click)="$event.stopPropagation()" *ngIf="selectedArchive as item">
+    <button class="modal-close" (click)="closeModal()">×</button><div class="detail-body"><span class="section-overline">INTERNET ARCHIVE</span><h2>{{ item.title }}</h2><p>{{ item.description || 'Archive catalogue entry.' }}</p><p><strong>Rights:</strong> {{ item.licenseurl || item.rights || 'Not specified — verify before reuse.' }}</p><div *ngIf="item.videoFiles?.length"><video controls playsinline [src]="item.videoFiles?.[0]?.url"></video><small>Check the item's rights and license before playback or redistribution.</small></div><a class="btn-secondary archive-link" [href]="item.archiveUrl" target="_blank" rel="noopener">Open original archive item ↗</a></div>
+  </section>
+</div>
