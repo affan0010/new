@@ -82,6 +82,24 @@
       </div>
     </section>
 
+
+    <section class="self-host-section" id="your-videos">
+      <div class="self-host-copy">
+        <span class="section-overline">YOUR PERSONAL LIBRARY</span>
+        <h2>Bring your <em>own videos.</em></h2>
+        <p>Paste a direct link to a video file hosted by you or a service you are allowed to use. CineVerse will open it in the built-in player. The video stays on its original host.</p>
+      </div>
+      <form class="video-url-form" (ngSubmit)="playCustomVideo()">
+        <label for="custom-video-title">Video title</label>
+        <input id="custom-video-title" name="customVideoTitle" [(ngModel)]="customVideoTitle" placeholder="My movie or video">
+        <label for="custom-video-url">Direct video URL</label>
+        <input id="custom-video-url" name="customVideoUrl" [(ngModel)]="customVideoUrl" type="url" placeholder="https://your-host.com/video.mp4" required>
+        <p class="input-error" *ngIf="customVideoError">{{ customVideoError }}</p>
+        <button class="btn-primary" type="submit">▶ Play in CineVerse</button>
+        <small>Supported formats depend on the browser and host. A normal webpage or watch-page link may not work; use a direct .mp4, .webm or .ogg file URL.</small>
+      </form>
+    </section>
+
     <section class="content-section watchlist-section" id="watchlist">
       <div class="section-heading"><div><span class="section-overline">SAVED FOR LATER</span><h2>My watchlist</h2></div><span class="section-note">{{ watchlist.size }} saved</span></div>
       <div class="movie-row" *ngIf="savedMovies.length; else watchlistEmpty">
@@ -94,7 +112,7 @@
 
 <footer><a class="brand footer-brand" href="/"><span class="brand-mark">C</span><span>CINE<span class="brand-light">VERSE</span></span></a><span>Made for people who love a good story.</span><span>Movie data powered by TMDB · Archive content by Internet Archive</span></footer>
 
-<div class="modal-backdrop" *ngIf="selectedMovie || selectedArchive" (click)="closeModal()">
+<div class="modal-backdrop" *ngIf="selectedMovie || selectedArchive || customPlayerOpen" (click)="closeModal()">
   <section class="detail-modal" (click)="$event.stopPropagation()" *ngIf="selectedMovie as movie">
     <button class="modal-close" (click)="closeModal()">×</button>
     <div class="detail-backdrop" [style.background-image]="movie.backdrop_path ? 'linear-gradient(0deg,#11131b,transparent),url(' + backdrop(movie.backdrop_path) + ')' : ''"></div>
@@ -103,4 +121,21 @@
   <section class="detail-modal archive-modal" (click)="$event.stopPropagation()" *ngIf="selectedArchive as item">
     <button class="modal-close" (click)="closeModal()">×</button><div class="detail-body"><span class="section-overline">CINEVERSE PLAYER · INTERNET ARCHIVE</span><h2>{{ item.title }}</h2><p>{{ item.description || 'Archive catalogue entry.' }}</p><p><strong>Rights information:</strong> {{ item.licenseurl || item.rights || 'Not specified by the archive record. Check the original item before use.' }}</p><p class="player-status" *ngIf="archiveLoading">Loading available video files…</p><p class="player-status" *ngIf="archiveError">{{ archiveError }}</p><div class="video-player" *ngIf="!archiveLoading && item.videoFiles?.length"><video controls playsinline preload="metadata"><source [src]="item.videoFiles?.[0]?.url" [type]="videoMime(item.videoFiles?.[0]?.format)">Your browser does not support this video format.</video><small>Playback is provided by Internet Archive. Confirm the item's rights on its original page.</small></div><p class="player-status" *ngIf="!archiveLoading && !archiveError && !item.videoFiles?.length">No compatible video file was listed for this item.</p><a class="btn-secondary archive-link" [href]="item.archiveUrl" target="_blank" rel="noopener">Open original archive item ↗</a></div>
   </section>
+
+  <section class="detail-modal custom-video-modal" (click)="$event.stopPropagation()" *ngIf="customPlayerOpen">
+    <button class="modal-close" (click)="closeModal()">×</button>
+    <div class="detail-body">
+      <span class="section-overline">CINEVERSE PLAYER · YOUR VIDEO</span>
+      <h2>{{ customVideoTitle.trim() || 'Now playing' }}</h2>
+      <div class="video-player">
+        <video controls playsinline preload="metadata" [src]="customVideoUrl" (error)="customVideoFailed()">
+          Your browser does not support this video format.
+        </video>
+      </div>
+      <p class="player-status" *ngIf="customVideoError">{{ customVideoError }}</p>
+      <p class="video-host-note">Playing directly from the video host you supplied. CineVerse does not upload or store this video.</p>
+      <button class="btn-secondary" (click)="closeModal()">Close player</button>
+    </div>
+  </section>
+
 </div>
