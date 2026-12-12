@@ -37,8 +37,18 @@ export class App implements OnInit {
   };
 
   ngOnInit(): void {
-    this.watchlist = new Set<number>(JSON.parse(localStorage.getItem('cineverse-watchlist') || '[]') as number[]);
+    try {
+      this.watchlist = new Set<number>(JSON.parse(localStorage.getItem('cineverse-watchlist') || '[]') as number[]);
+    } catch {
+      this.watchlist = new Set<number>();
+    }
     this.loadHome();
+  }
+
+  get savedMovies(): Movie[] {
+    const all = new Map<number, Movie>();
+    [...this.trending, ...this.popular, ...this.topRated].forEach(movie => all.set(movie.id, movie));
+    return [...all.values()].filter(movie => this.watchlist.has(movie.id));
   }
 
   loadHome(): void {
@@ -70,7 +80,10 @@ export class App implements OnInit {
   openMovie(movie: Movie): void {
     this.selectedMovie = movie;
     this.selectedArchive = null;
-    this.movieService.getDetails(movie.id).subscribe(details => this.selectedMovie = details);
+    this.movieService.getDetails(movie.id).subscribe({
+      next: details => this.selectedMovie = details,
+      error: () => this.selectedMovie = movie
+    });
   }
 
   openArchive(item: ArchiveMovie): void {
@@ -92,7 +105,7 @@ export class App implements OnInit {
 
   isSaved(movie: Movie): boolean { return this.watchlist.has(movie.id); }
   poster(path: string | null): string {
-    return path ? `https://image.tmdb.org/t/p/w500${path}` : 'https://images.unsplash.com/photo-1489599849927-2ee91 qui4d2d?auto=format&fit=crop&w=500&q=80'.replace(' ', '');
+    return path ? `https://image.tmdb.org/t/p/w500${path}` : 'https://placehold.co/500x750/171923/b9a9f5?text=CineVerse';
   }
   backdrop(path: string | null): string {
     return path ? `https://image.tmdb.org/t/p/w1280${path}` : '';
@@ -102,5 +115,6 @@ export class App implements OnInit {
     const video = movie.videos?.results?.find(item => item.site === 'YouTube' && item.type === 'Trailer');
     return video ? `https://www.youtube.com/watch?v=${video.key}` : null;
   }
+  windowOpen(url: string): void { window.open(url, '_blank', 'noopener,noreferrer'); }
   trackMovie(_index: number, movie: Movie): number { return movie.id; }
 }
