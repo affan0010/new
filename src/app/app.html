@@ -84,8 +84,8 @@
 
     <section class="content-section watchlist-section" id="watchlist">
       <div class="section-heading"><div><span class="section-overline">SAVED FOR LATER</span><h2>My watchlist</h2></div><span class="section-note">{{ watchlist.size }} saved</span></div>
-      <div class="movie-row" *ngIf="watchlist.size; else watchlistEmpty">
-        <article class="movie-card" *ngFor="let movie of (trending.concat(popular, topRated) | uniqueMovies); trackBy: trackMovie" [hidden]="!isSaved(movie)" (click)="openMovie(movie)"><div class="poster-wrap"><img [src]="poster(movie.poster_path)" [alt]="movie.title" loading="lazy"><button class="save-btn" (click)="toggleWatchlist(movie, $event)">✓</button></div><h3>{{ movie.title }}</h3><span class="card-year">{{ year(movie.release_date) }}</span></article>
+      <div class="movie-row" *ngIf="savedMovies.length; else watchlistEmpty">
+        <article class="movie-card" *ngFor="let movie of savedMovies; trackBy: trackMovie" (click)="openMovie(movie)"><div class="poster-wrap"><img [src]="poster(movie.poster_path)" [alt]="movie.title" loading="lazy"><button class="save-btn" (click)="toggleWatchlist(movie, $event)">✓</button></div><h3>{{ movie.title }}</h3><span class="card-year">{{ year(movie.release_date) }}</span></article>
       </div>
       <ng-template #watchlistEmpty><p class="empty-state">Your list is waiting. Tap the + on any movie to save it here.</p></ng-template>
     </section>
